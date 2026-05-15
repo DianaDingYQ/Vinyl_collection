@@ -1,0 +1,8 @@
+{
+  "name": "Virtual Vinyl Collection",
+  "description": "An elegant digital archive for vinyl culture featuring frosted acrylic aesthetics and tactical interactions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

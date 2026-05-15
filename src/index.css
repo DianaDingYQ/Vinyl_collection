@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  --color-brand-orange: #d97706; /* Muted orange/amber */
+  --color-brand-cream: #fafaf9; /* Off-white / cream */
+  --color-brand-black: #1c1917; /* Charcoal black */
+}
+
+@layer base {
+  body {
+    @apply bg-brand-orange text-brand-black font-sans antialiased;
+    overflow: hidden;
+  }
+}
+
+.frosted-acrylic {
+  @apply bg-white/10 backdrop-blur-2xl border border-white/30;
+  box-shadow: 
+    inset 0 0 15px 0 rgb(255 255 255 / 0.1),
+    0 10px 40px -1px rgb(0 0 0 / 0.15);
+}
+
+.acrylic-edge {
+  @apply absolute bg-white/60;
+}
+
+.perspective-2000 {
+  perspective: 2000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.museum-text {
+  @apply font-display tracking-tight;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+
