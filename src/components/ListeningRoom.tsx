@@ -1,151 +1,192 @@
-import { motion } from 'motion/react';
-import { Play, Pause, RotateCcw, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Album } from '../types';
 
 interface ListeningRoomProps {
   album: Album;
+  albums: Album[];
   isPlaying: boolean;
   onTogglePlay: () => void;
   onBack: () => void;
+  onPrevious: () => void;
+  onNext: () => void;
+  onSelectAlbum: (album: Album) => void;
   key?: string | number;
 }
 
-export default function ListeningRoom({ album, isPlaying, onTogglePlay, onBack }: ListeningRoomProps) {
+function VinylDisc({ album }: { album: Album }) {
   return (
-    <motion.div 
-      className="w-full max-w-7xl px-8 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center justify-items-center"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      {/* Back Button */}
-      <button 
-        onClick={onBack}
-        className="absolute top-0 left-8 flex items-center space-x-3 text-brand-black/50 hover:text-brand-black transition-colors group cursor-pointer pointer-events-auto"
-      >
-        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-        <span className="text-[10px] tracking-widest font-bold uppercase">Back to Collection</span>
-      </button>
+    <div className="lr-vinyl-disc" aria-hidden="true">
+      <div className="lr-vinyl-sheen" />
+      <div className="lr-vinyl-label" style={{ backgroundColor: album.color }}>
+        <div className="lr-vinyl-label-ring" />
+        <span>side</span>
+        <strong>VV.{album.id}</strong>
+      </div>
+    </div>
+  );
+}
 
-      {/* Left Column: Turntable */}
-      <div className="relative group">
-        <div className="w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] bg-brand-black/5 rounded-2xl p-8 frosted-acrylic border-transparent shadow-none relative overflow-hidden backdrop-blur-none">
-          {/* Turntable Platter */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-[90%] aspect-square rounded-full bg-[#111] shadow-2xl relative">
-              
-              {/* Rotating Disc */}
-              <motion.div 
-                className="absolute inset-[3%] rounded-full shadow-inner relative"
-                style={{ 
-                  background: `conic-gradient(from 0deg, #111, #1a1a1a, #111, #1a1a1a, #111)`,
-                }}
-                animate={{ rotate: isPlaying ? 360 : 0 }}
-                transition={{ 
-                  duration: 2, 
-                  ease: "linear", 
-                  repeat: Infinity,
-                  repeatType: "loop"
-                }}
-              >
-                {/* Vinyl Grooves Texture */}
-                <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/brushed-alum.png')]" />
-                
-                {/* Center Label */}
-                <div className="absolute inset-[33%] rounded-full shadow-lg flex items-center justify-center overflow-hidden">
-                  <img src={album.coverUrl} className="w-full h-full object-cover opacity-80" />
-                  <div className="absolute inset-0 bg-brand-black/10" />
-                  <div className="w-2 h-2 rounded-full bg-brand-cream/40 z-10" />
-                </div>
-              </motion.div>
-            </div>
-          </div>
+export default function ListeningRoom({
+  album,
+  albums,
+  isPlaying,
+  onTogglePlay,
+  onBack,
+  onPrevious,
+  onNext,
+  onSelectAlbum,
+}: ListeningRoomProps) {
+  const currentIndex = Math.max(0, albums.findIndex((item) => item.id === album.id));
+  const catalog = `VV.${album.id}`;
+  const runtime = currentIndex % 2 === 0 ? '37:14' : '44:02';
+  const side = currentIndex % 2 === 0 ? 'A' : 'B';
 
-          {/* Tonearm */}
-          <motion.div 
-            className="absolute top-[10%] right-[10%] w-[120px] h-6 origin-right translate-x-[20%]"
-            animate={{ rotate: isPlaying ? -15 : -35 }}
-            transition={{ type: "spring", stiffness: 50, damping: 20 }}
-          >
-            <div className="relative w-full h-full">
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-brand-black/20" />
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-brand-black/40" />
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-4 bg-brand-black/60 rounded-sm -rotate-12" />
-            </div>
-          </motion.div>
+  return (
+    <section className="lr-stage pointer-events-auto">
+      <div className="lr-ambient" />
+      <div className="lr-vignette" />
+      <div className="lr-grain" />
+
+      <header className="lr-topbar">
+        <button type="button" className="lr-back-btn" onClick={onBack}>
+          <span className="lr-back-arrow">←</span>
+          <span>BACK TO COLLECTION</span>
+        </button>
+        <div className="lr-brand-mark">
+          <span className="lr-brand-dot" />
+          <span>VIRTUAL VINYL · ARCHIVE NO.07</span>
         </div>
-        
-        {/* Shadow Overlay */}
-        <div className="absolute -inset-10 bg-brand-black/10 rounded-full blur-[100px] z-[-1] opacity-50" />
-      </div>
+      </header>
 
-      {/* Right Column: Album Info */}
-      <div className="max-w-md w-full space-y-10">
-        <header className="space-y-4">
-          <motion.div 
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="text-[10px] tracking-[0.3em] font-bold text-brand-black/40 uppercase"
-          >
-            Curator's Archive
-          </motion.div>
-          <div className="space-y-2">
-            <motion.h2 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="text-5xl font-display font-medium text-brand-black"
-            >
-              {album.title}
-            </motion.h2>
-            <motion.p 
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="text-lg text-brand-black/60 font-medium"
-            >
-              {album.artist} · {album.year}
-            </motion.p>
+      <main className="lr-focus">
+        <div className="lr-object-col">
+          <div className="lr-object-stage">
+            <div className={`lr-vinyl-holder ${isPlaying ? 'spinning' : ''}`}>
+              <VinylDisc album={album} />
+            </div>
+
+            <div className="lr-cover-holder" key={album.id}>
+              <img className="lr-cover-image" src={album.coverUrl} alt={`${album.title} cover`} />
+              <div className="lr-cover-overlay">
+                <span className="lr-cover-id">{album.id}</span>
+                <span className="lr-cover-dot" />
+                <div className="lr-cover-title">
+                  <strong>{album.title}</strong>
+                  <span>{album.artist}</span>
+                </div>
+              </div>
+              <div className="lr-cover-sheen" />
+              <div className="lr-cover-edge-top" />
+            </div>
+
+            <div className={`lr-tonearm ${isPlaying ? 'engaged' : ''}`}>
+              <div className="lr-arm-pivot" />
+              <div className="lr-arm-shaft" />
+              <div className="lr-arm-head" />
+            </div>
           </div>
-        </header>
+        </div>
 
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="p-8 bg-brand-cream/30 border border-brand-black/5 rounded-sm relative overflow-hidden group"
-        >
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-25 transition-opacity">
-            <RotateCcw size={48} strokeWidth={1} />
-          </div>
-          <p className="text-sm leading-relaxed text-brand-black/70 italic font-medium">
-            "{album.note}"
-          </p>
-        </motion.div>
-
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="flex items-center space-x-8"
-        >
-          <button 
-            onClick={onTogglePlay}
-            className="px-10 py-4 bg-brand-black text-brand-cream rounded-full flex items-center space-x-4 hover:scale-[1.02] active:scale-[0.98] transition-all pointer-events-auto"
-          >
-            {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-            <span className="text-xs font-bold tracking-widest uppercase">
-              {isPlaying ? 'Pause Experience' : 'Resume Playback'}
+        <div className="lr-text-col">
+          <div className="lr-eyebrow">
+            <span className="lr-eb-line" />
+            <span>
+              CURATOR'S ARCHIVE - {String(currentIndex + 1).padStart(2, '0')} / {String(albums.length).padStart(2, '0')}
             </span>
-          </button>
-
-          <div className="flex space-x-1">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className={`w-1 h-1 rounded-full ${i === 1 ? 'bg-brand-black' : 'bg-brand-black/20'}`} />
-            ))}
           </div>
-        </motion.div>
+
+          <h1 className="lr-album-title" key={`title-${album.id}`}>
+            {album.title}
+          </h1>
+
+          <div className="lr-album-credit">
+            <span className="lr-credit-artist">{album.artist}</span>
+            <span className="lr-credit-sep">·</span>
+            <span>{album.year}</span>
+            <span className="lr-credit-sep">·</span>
+            <span>{catalog}</span>
+          </div>
+
+          <blockquote className="lr-album-quote" key={`quote-${album.id}`}>
+            <span>“</span>
+            {album.note}
+            <span>”</span>
+          </blockquote>
+
+          <div className="lr-controls-row">
+            <button
+              type="button"
+              className={`lr-play-btn ${isPlaying ? 'is-playing' : ''}`}
+              onClick={onTogglePlay}
+            >
+              <span className="lr-play-icon">
+                {isPlaying ? (
+                  <span className="lr-pause-bars">
+                    <span />
+                    <span />
+                  </span>
+                ) : (
+                  <span className="lr-play-tri" />
+                )}
+              </span>
+              <span>{isPlaying ? 'NOW PLAYING' : 'PLAY RECORD'}</span>
+            </button>
+
+            <div className="lr-dots" aria-label="Album selection">
+              {albums.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`lr-dot ${item.id === album.id ? 'on' : ''}`}
+                  onClick={() => onSelectAlbum(item)}
+                  title={`${item.artist} - ${item.title}`}
+                  aria-label={`Select ${item.title}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="lr-micro-meta">
+            <span>SIDE {side}</span>
+            <span>/</span>
+            <span>{runtime}</span>
+            <span>/</span>
+            <span>33 1/3 RPM</span>
+            <span>/</span>
+            <span>STEREO · FLAC 24/96</span>
+          </div>
+        </div>
+      </main>
+
+      <div className="lr-side-nav">
+        <button type="button" className="lr-sn-btn" onClick={onPrevious} aria-label="Previous record">
+          <ChevronLeft size={18} strokeWidth={1.5} />
+        </button>
+        <div className="lr-sn-count">
+          <span>{String(currentIndex + 1).padStart(2, '0')}</span>
+          <i />
+          <span>{String(albums.length).padStart(2, '0')}</span>
+        </div>
+        <button type="button" className="lr-sn-btn" onClick={onNext} aria-label="Next record">
+          <ChevronRight size={18} strokeWidth={1.5} />
+        </button>
       </div>
-    </motion.div>
+
+      <div className="lr-corner-mark">
+        <span>
+          <b>EXHIBIT</b>
+          <i>07</i>
+        </span>
+        <span>
+          <b>EST</b>
+          <i>MMXXVI</i>
+        </span>
+      </div>
+
+      <div className="lr-crosshair lr-ch-tl" />
+      <div className="lr-crosshair lr-ch-tr" />
+      <div className="lr-crosshair lr-ch-bl" />
+      <div className="lr-crosshair lr-ch-br" />
+    </section>
   );
 }
